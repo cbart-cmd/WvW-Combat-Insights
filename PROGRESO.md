@@ -1,5 +1,10 @@
 # Progreso: fight_analysis_danger
 
+## v0.2.36: acortar la ruta en los tooltips
+- El texto a 480 px de v0.2.35 seguia pareciendo ancho: `short_path` recorta la ruta a 40 caracteres conservando el final (`…\carpeta\archivo.zevtc`) en el tooltip de la ventana, el del historial y la etiqueta del log en directo.
+- Test `short_path_keeps_the_end_of_long_log_paths` cubre rutas largas, cortas y con caracteres no ASCII.
+- Pendiente de validar y publicar.
+
 ## v0.2.35: tooltips con rutas de logs largas
 - Los tooltips de la ventana y del historial parten el texto a 480 px, de modo que las rutas de logs largas ya no desbordan la pantalla.
 - Cambio en `src/ui.rs`: `tooltip_wrapped` sustituye a `tooltip_text` en los dos tooltips que muestran la ruta del log.

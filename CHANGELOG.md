@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.36
+
+- Tooltips shorten long log paths to the last 40 characters (plus wrap), so they
+  no longer widen or overflow the screen. The live log label in the menu bar uses
+  the same shortened path.
+
 ## 0.2.35
 
 - Tooltips wrap long log paths instead of overflowing the screen.

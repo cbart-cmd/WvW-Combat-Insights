@@ -497,7 +497,7 @@ fn render_window(
                         Text::ParseTime,
                         &[
                             format!("{:.2}", report.parse_time.as_secs_f32()),
-                            report.path.display().to_string()
+                            short_path(&report.path)
                         ]
                     ),
                     if kind == HEALING {
@@ -520,6 +520,17 @@ fn tooltip_wrapped(ui: &Ui, text: &str) {
     });
 }
 
+/// Ruta recortada por el inicio para que no ensanche los tooltips.
+fn short_path(path: &std::path::Path) -> String {
+    const MAX: usize = 40;
+    let text = path.display().to_string();
+    let len = text.chars().count();
+    if len <= MAX {
+        return text;
+    }
+    format!("…{}", text.chars().skip(len - MAX + 1).collect::<String>())
+}
+
 fn log_label(report: &Report, language: Language) -> String {
     if let Some(live) = &report.live {
         return format!(
@@ -529,7 +540,7 @@ fn log_label(report: &Report, language: Language) -> String {
             } else {
                 Text::Live
             }),
-            report.path.display(),
+            short_path(&report.path),
             i18n::format_duration(report.fight.duration_ms, language)
         );
     }
@@ -572,7 +583,7 @@ fn window_menu(
                 actions.push(Action::SelectReport(Arc::clone(report)));
             }
             if ui.is_item_hovered() {
-                tooltip_wrapped(ui, &report.path.display().to_string());
+                tooltip_wrapped(ui, &short_path(&report.path));
             }
         }
         ui.separator();
@@ -1949,6 +1960,23 @@ mod tests {
         assert!(!super::should_render(None, true));
         assert!(!super::should_render(Some(true), false));
         assert!(super::should_render(Some(true), true));
+    }
+
+    #[test]
+    fn short_path_keeps_the_end_of_long_log_paths() {
+        let long = r"C:\Users\Someone\Documents\Guild Wars 2\addons\arcdps\arcdps.cbtlogs\20261205-221400.zevtc";
+        let short = super::short_path(std::path::Path::new(long));
+        assert!(short.chars().count() <= 40);
+        assert!(short.starts_with('…'));
+        assert!(short.ends_with("20261205-221400.zevtc"));
+
+        let tiny = r"D:\logs\a.zevtc";
+        assert_eq!(super::short_path(std::path::Path::new(tiny)), tiny);
+
+        let unicode = r"D:\añó\日本\20261205-221400.zevtc";
+        let short_unicode = super::short_path(std::path::Path::new(unicode));
+        assert!(short_unicode.chars().count() <= 40);
+        assert!(short_unicode.ends_with("20261205-221400.zevtc"));
     }
 
     #[test]
