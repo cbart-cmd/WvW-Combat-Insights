@@ -3,7 +3,9 @@
 ## v0.2.37: tooltips compactos
 - El tooltip de la ventana Healing seguia mostrando la explicacion completa del alcance (Healing Stats, mascotas, datos parciales), que ocupaba media pantalla.
 - Todos los tooltips pasan por `tooltip_wrapped` y parten a 360 px. El tooltip de la ventana Healing ya no repite el alcance; esa explicacion queda en el tooltip de la cabecera Jugador/Parcial.
-- Pendiente de validar y publicar.
+- Validacion: `cargo fmt --check`, 108 tests Rust y 2 de configuracion. DLL MZ de 1.150.464 bytes, MD5 `2fe6aa631632bc6d4929161c21b9792e`; `GetAddonDef` confirma v0.2.37, firma -1178682436, Direct y URL exacta.
+- Publicado: fuente `9c8d557`, distribucion `02516de`, release `fight-analysis-danger-v0.2.37` con DLL y MD5, `--latest=false`. Las cuatro URL y los dos sidecars coinciden a la primera; latest de Timers no cambia.
+- No se probo visualmente dentro del juego ni con el cliente HTTP/parser de Nexus, ni se copio la DLL al juego.
 
 ## v0.2.36: acortar la ruta en los tooltips
 - El texto a 480 px de v0.2.35 seguia pareciendo ancho: `short_path` recorta la ruta a 40 caracteres conservando el final (`…\carpeta\archivo.zevtc`) en el tooltip de la ventana, el del historial y la etiqueta del log en directo.
