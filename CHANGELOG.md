@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.35
+
+- Tooltips wrap long log paths instead of overflowing the screen.
+
 ## 0.2.33
 
 - Add a personal summary row before the team colors, scoped to the POV player,

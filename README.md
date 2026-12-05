@@ -8,7 +8,8 @@ Antes **Fight Analysis Danger**. Se conserva `fight_analysis_danger.dll`, la fir
 el endpoint de actualizacion y la carpeta de ajustes: no hace falta renombrar ni reinstalar nada.
 El historial en memoria se reconstruye desde los logs; no se guarda entre reinicios.
 
-**Version 0.2.33:** Resumen añade una fila personal que muestra kills confirmadas y métricas de tu personaje, grupo o escuadra detectados en el log; no incluye bajas estimadas a nivel de equipo.
+**Version 0.2.35:** los tooltips de la ventana y del historial parten las rutas de logs largas en varias lineas en vez de desbordar la pantalla.
+La version 0.2.33 añade en Resumen una fila personal que muestra kills confirmadas y métricas de tu personaje, grupo o escuadra detectados en el log; no incluye bajas estimadas a nivel de equipo.
 La version 0.2.24 compila la DLL con una sola unidad de codigo para reducir su tamano sin retirar funciones.
 La version 0.2.23 optimiza la descompresion, el analisis de logs y el directo; actualiza la migracion
 de anchos antiguos y elimina el ajuste sin uso de columnas de Resumen.

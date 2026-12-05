@@ -487,26 +487,37 @@ fn render_window(
             && !ui.is_any_item_hovered()
             && let Some(report) = &view.report
         {
-            ui.tooltip_text(format!(
-                "{}\n{}\n{}\n{}",
-                log_label(report, language),
-                language.text(Text::ContextTip),
-                language.format(
-                    Text::ParseTime,
-                    &[
-                        format!("{:.2}", report.parse_time.as_secs_f32()),
-                        report.path.display().to_string()
-                    ]
+            tooltip_wrapped(
+                ui,
+                &format!(
+                    "{}\n{}\n{}\n{}",
+                    log_label(report, language),
+                    language.text(Text::ContextTip),
+                    language.format(
+                        Text::ParseTime,
+                        &[
+                            format!("{:.2}", report.parse_time.as_secs_f32()),
+                            report.path.display().to_string()
+                        ]
+                    ),
+                    if kind == HEALING {
+                        language.text(Text::HealingScope)
+                    } else {
+                        ""
+                    }
                 ),
-                if kind == HEALING {
-                    language.text(Text::HealingScope)
-                } else {
-                    ""
-                }
-            ));
+            );
         }
     });
     w.visible = open;
+}
+
+/// Tooltip con ancho acotado: las rutas de logs largas se parten en vez de desbordar la pantalla.
+fn tooltip_wrapped(ui: &Ui, text: &str) {
+    ui.tooltip(|| {
+        let _wrap = ui.push_text_wrap_pos_with_pos(480.0);
+        ui.text(text);
+    });
 }
 
 fn log_label(report: &Report, language: Language) -> String {
@@ -561,7 +572,7 @@ fn window_menu(
                 actions.push(Action::SelectReport(Arc::clone(report)));
             }
             if ui.is_item_hovered() {
-                ui.tooltip_text(report.path.display().to_string());
+                tooltip_wrapped(ui, &report.path.display().to_string());
             }
         }
         ui.separator();
