@@ -3,7 +3,9 @@
 ## v0.2.35: tooltips con rutas de logs largas
 - Los tooltips de la ventana y del historial parten el texto a 480 px, de modo que las rutas de logs largas ya no desbordan la pantalla.
 - Cambio en `src/ui.rs`: `tooltip_wrapped` sustituye a `tooltip_text` en los dos tooltips que muestran la ruta del log.
-- Pendiente de validar y publicar.
+- Validacion: `cargo fmt --check`, 107 tests Rust y 2 de configuracion. DLL MZ de 1.147.392 bytes, MD5 `204ace67ee8b9b928a972a81f46caa4f`; `GetAddonDef` confirma v0.2.35, firma -1178682436, Direct y URL exacta.
+- Publicado: fuente `bbe8343`, distribucion `d719553`, release `fight-analysis-danger-v0.2.35` con DLL y MD5, `--latest=false`. URL directa, antigua, commit inmutable, asset y los dos sidecars coinciden; latest de Timers no cambia.
+- No se probo visualmente dentro del juego ni con el cliente HTTP/parser de Nexus, ni se copio la DLL al juego.
 
 ## v0.2.34: publicar literal corregido para Nexus
 - Se incrementa la version sin cambios funcionales respecto a 0.2.33 para que Nexus detecte la DLL con el literal espanol actualizado a «Escuadron».
