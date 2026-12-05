@@ -3,7 +3,9 @@
 ## v0.2.36: acortar la ruta en los tooltips
 - El texto a 480 px de v0.2.35 seguia pareciendo ancho: `short_path` recorta la ruta a 40 caracteres conservando el final (`…\carpeta\archivo.zevtc`) en el tooltip de la ventana, el del historial y la etiqueta del log en directo.
 - Test `short_path_keeps_the_end_of_long_log_paths` cubre rutas largas, cortas y con caracteres no ASCII.
-- Pendiente de validar y publicar.
+- Validacion: `cargo fmt --check`, 108 tests Rust y 2 de configuracion. DLL MZ de 1.148.928 bytes, MD5 `de4fc52f5a463187131ff5b2ba4bfd1e`; `GetAddonDef` confirma v0.2.36, firma -1178682436, Direct y URL exacta.
+- Publicado: fuente `cfdeace`, distribucion `2c57788`, release `fight-analysis-danger-v0.2.36` con DLL y MD5, `--latest=false`. La URL exacta tardo un reintento por la cache de `raw/main`; despues coincidieron las cuatro URL y los dos sidecars. Latest de Timers no cambia.
+- No se probo visualmente dentro del juego ni con el cliente HTTP/parser de Nexus, ni se copio la DLL al juego.
 
 ## v0.2.35: tooltips con rutas de logs largas
 - Los tooltips de la ventana y del historial parten el texto a 480 px, de modo que las rutas de logs largas ya no desbordan la pantalla.
