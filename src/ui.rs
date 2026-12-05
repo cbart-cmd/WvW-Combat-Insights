@@ -469,7 +469,7 @@ fn render_window(
                 }),
             );
             if ui.is_item_hovered() {
-                ui.tooltip_text(language.text(Text::LiveTip));
+                tooltip_wrapped(ui, language.text(Text::LiveTip));
             }
             if kind != HEALING && report.fight.players.iter().all(|p| p.team.is_none()) {
                 ui.text_wrapped(language.text(Text::LiveNoTeams));
@@ -490,7 +490,7 @@ fn render_window(
             tooltip_wrapped(
                 ui,
                 &format!(
-                    "{}\n{}\n{}\n{}",
+                    "{}\n{}\n{}",
                     log_label(report, language),
                     language.text(Text::ContextTip),
                     language.format(
@@ -500,11 +500,6 @@ fn render_window(
                             short_path(&report.path)
                         ]
                     ),
-                    if kind == HEALING {
-                        language.text(Text::HealingScope)
-                    } else {
-                        ""
-                    }
                 ),
             );
         }
@@ -512,10 +507,12 @@ fn render_window(
     w.visible = open;
 }
 
-/// Tooltip con ancho acotado: las rutas de logs largas se parten en vez de desbordar la pantalla.
+/// Tooltips de texto: ancho acotado para que frases largas y rutas no desborden la pantalla.
+const TIP_WIDTH: f32 = 360.0;
+
 fn tooltip_wrapped(ui: &Ui, text: &str) {
     ui.tooltip(|| {
-        let _wrap = ui.push_text_wrap_pos_with_pos(480.0);
+        let _wrap = ui.push_text_wrap_pos_with_pos(TIP_WIDTH);
         ui.text(text);
     });
 }
@@ -935,7 +932,7 @@ fn overview(
     if ui.is_item_hovered()
         && ui.io().mouse_pos[0] >= heading[0] + width - contribution_width * scale
     {
-        ui.tooltip_text("Down contribution");
+        tooltip_wrapped(ui, "Down contribution");
     }
     ui.get_window_draw_list().add_text(
         heading,
@@ -1000,29 +997,32 @@ fn overview(
         );
         if hovered {
             let name = language.text(scope.label);
-            ui.tooltip_text(format!(
-                "{}\n{}\n{}",
-                language.format(
-                    Text::TeamEventsTip,
-                    &[
-                        name.into(),
-                        scope.count.to_string(),
-                        scope.kills.to_string(),
-                        scope.deaths.to_string(),
-                        scope.downs.to_string(),
-                    ],
+            tooltip_wrapped(
+                ui,
+                &format!(
+                    "{}\n{}\n{}",
+                    language.format(
+                        Text::TeamEventsTip,
+                        &[
+                            name.into(),
+                            scope.count.to_string(),
+                            scope.kills.to_string(),
+                            scope.deaths.to_string(),
+                            scope.downs.to_string(),
+                        ],
+                    ),
+                    language.text(Text::ScopeKillsTip),
+                    format!(
+                        "{}: {}\n{}: {}\n{}: {}",
+                        language.text(Text::Damage),
+                        scope.damage,
+                        language.text(Text::Strips),
+                        scope.strips,
+                        language.text(Text::DownContribution),
+                        scope.contribution
+                    )
                 ),
-                language.text(Text::ScopeKillsTip),
-                format!(
-                    "{}: {}\n{}: {}\n{}: {}",
-                    language.text(Text::Damage),
-                    scope.damage,
-                    language.text(Text::Strips),
-                    scope.strips,
-                    language.text(Text::DownContribution),
-                    scope.contribution
-                )
-            ));
+            );
         }
     }
     for (team, damage, strips, contribution) in &totals {
@@ -1084,25 +1084,28 @@ fn overview(
             } else {
                 language.team(team).into()
             };
-            ui.tooltip_text(format!(
-                "{}\n{}: {}\n{}: {}\n{}: {}",
-                language.format(
-                    Text::TeamEventsTip,
-                    &[
-                        name,
-                        count.to_string(),
-                        events.kills.to_string(),
-                        events.deaths.to_string(),
-                        events.downs.to_string(),
-                    ],
+            tooltip_wrapped(
+                ui,
+                &format!(
+                    "{}\n{}: {}\n{}: {}\n{}: {}",
+                    language.format(
+                        Text::TeamEventsTip,
+                        &[
+                            name,
+                            count.to_string(),
+                            events.kills.to_string(),
+                            events.deaths.to_string(),
+                            events.downs.to_string(),
+                        ],
+                    ),
+                    language.text(Text::Damage),
+                    team_damage(fight, team),
+                    language.text(Text::Strips),
+                    strips,
+                    language.text(Text::DownContribution),
+                    team_down_contribution(fight, team)
                 ),
-                language.text(Text::Damage),
-                team_damage(fight, team),
-                language.text(Text::Strips),
-                strips,
-                language.text(Text::DownContribution),
-                team_down_contribution(fight, team)
-            ));
+            );
         }
     }
 }
@@ -1311,24 +1314,27 @@ fn highlights(
         return;
     }
     if hovered_metric == Some(3) {
-        ui.tooltip_text("Down contribution");
+        tooltip_wrapped(ui, "Down contribution");
     } else if ui.is_item_hovered() {
-        ui.tooltip_text(format!(
-            "{}\n{}",
-            language.format(
-                Text::Active,
-                &[
-                    language.team(team).into(),
-                    fight
-                        .players
-                        .iter()
-                        .filter(|p| p.team == Some(team) && (p.damage > 0 || p.strips > 0))
-                        .count()
-                        .to_string()
-                ]
+        tooltip_wrapped(
+            ui,
+            &format!(
+                "{}\n{}",
+                language.format(
+                    Text::Active,
+                    &[
+                        language.team(team).into(),
+                        fight
+                            .players
+                            .iter()
+                            .filter(|p| p.team == Some(team) && (p.damage > 0 || p.strips > 0))
+                            .count()
+                            .to_string()
+                    ]
+                ),
+                language.text(Text::ContextTip)
             ),
-            language.text(Text::ContextTip)
-        ));
+        );
     }
     let spacing = ui.clone_style().item_spacing[1];
     for (position, &index) in cache.rows.iter().enumerate() {
@@ -1467,17 +1473,20 @@ fn player_row(
     let metrics_color = background.map_or([1.0; 4], |(bg, _)| contrast_text(bg));
     draw_metrics(ui, pos, width, columns, values, metrics_color);
     if hovered {
-        ui.tooltip_text(format!(
-            "{}\n{}\n{}\n{}: {}\n{}",
-            name,
-            player.account,
-            language.spec(player.profession, player.elite),
-            language.text(Text::Subgroup),
-            player
-                .subgroup
-                .map_or_else(|| "?".into(), |s| s.to_string()),
-            extra()
-        ));
+        tooltip_wrapped(
+            ui,
+            &format!(
+                "{}\n{}\n{}\n{}: {}\n{}",
+                name,
+                player.account,
+                language.spec(player.profession, player.elite),
+                language.text(Text::Subgroup),
+                player
+                    .subgroup
+                    .map_or_else(|| "?".into(), |s| s.to_string()),
+                extra()
+            ),
+        );
     }
 }
 
@@ -1526,11 +1535,14 @@ fn weapon_row(ui: &Ui, player: &Player, language: Language) {
         x += ui.calc_text_size(&label)[0];
     }
     if ui.is_item_hovered() {
-        ui.tooltip_text(format!(
-            "{}\n{}",
-            tooltip.join(" · "),
-            language.text(Text::WeaponTip)
-        ));
+        tooltip_wrapped(
+            ui,
+            &format!(
+                "{}\n{}",
+                tooltip.join(" · "),
+                language.text(Text::WeaponTip)
+            ),
+        );
     }
 }
 
@@ -1582,16 +1594,19 @@ fn healing(
         language,
     );
     if ui.is_item_hovered() {
-        ui.tooltip_text(format!(
-            "{}\n{}\n{}",
-            language.text(Text::HealingScope),
-            if partial {
-                language.text(Text::HealingPartial)
-            } else {
-                ""
-            },
-            language.text(Text::ContextTip)
-        ));
+        tooltip_wrapped(
+            ui,
+            &format!(
+                "{}\n{}\n{}",
+                language.text(Text::HealingScope),
+                if partial {
+                    language.text(Text::HealingPartial)
+                } else {
+                    ""
+                },
+                language.text(Text::ContextTip)
+            ),
+        );
     }
     let rows_values = rows.iter().zip(&values);
     for (&index, values) in rows_values {

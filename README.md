@@ -8,7 +8,7 @@ Antes **Fight Analysis Danger**. Se conserva `fight_analysis_danger.dll`, la fir
 el endpoint de actualizacion y la carpeta de ajustes: no hace falta renombrar ni reinstalar nada.
 El historial en memoria se reconstruye desde los logs; no se guarda entre reinicios.
 
-**Version 0.2.36:** los tooltips de la ventana y del historial acortan la ruta del log a 40 caracteres (conservando el final) y parten el texto si aun asi no cabe; ya no ensanchan ni desbordan la pantalla.
+**Version 0.2.37:** todos los tooltips parten el texto a 360 px; el tooltip de la ventana Healing deja de repetir la explicacion del alcance (sigue al pasar el raton por la cabecera Jugador) y ya no resulta enorme.
 La version 0.2.33 añade en Resumen una fila personal que muestra kills confirmadas y métricas de tu personaje, grupo o escuadra detectados en el log; no incluye bajas estimadas a nivel de equipo.
 La version 0.2.24 compila la DLL con una sola unidad de codigo para reducir su tamano sin retirar funciones.
 La version 0.2.23 optimiza la descompresion, el analisis de logs y el directo; actualiza la migracion

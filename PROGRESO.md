@@ -1,5 +1,10 @@
 # Progreso: fight_analysis_danger
 
+## v0.2.37: tooltips compactos
+- El tooltip de la ventana Healing seguia mostrando la explicacion completa del alcance (Healing Stats, mascotas, datos parciales), que ocupaba media pantalla.
+- Todos los tooltips pasan por `tooltip_wrapped` y parten a 360 px. El tooltip de la ventana Healing ya no repite el alcance; esa explicacion queda en el tooltip de la cabecera Jugador/Parcial.
+- Pendiente de validar y publicar.
+
 ## v0.2.36: acortar la ruta en los tooltips
 - El texto a 480 px de v0.2.35 seguia pareciendo ancho: `short_path` recorta la ruta a 40 caracteres conservando el final (`…\carpeta\archivo.zevtc`) en el tooltip de la ventana, el del historial y la etiqueta del log en directo.
 - Test `short_path_keeps_the_end_of_long_log_paths` cubre rutas largas, cortas y con caracteres no ASCII.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.37
+
+- Every text tooltip wraps at 360 px, so long explanations no longer cover the screen.
+- The Healing window tooltip no longer repeats the long healing-scope explanation; it
+  remains on the "Player" header tooltip.
+
 ## 0.2.36
 
 - Tooltips shorten long log paths to the last 40 characters (plus wrap), so they
