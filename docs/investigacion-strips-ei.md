@@ -1,6 +1,7 @@
 # Strips compatibles con Elite Insights
 
-Fecha: 2026-12-17. Alcance: `fight_analysis_danger` unicamente. Sin despliegue, commit ni push.
+Fecha: 2026-12-17. Alcance: `fight_analysis_danger` unicamente. Publicado como v0.2.38
+(fuente `4550e78`, distribucion `b35f05c`); la DLL no se copio al juego.
 
 ## Resultado
 
@@ -163,4 +164,6 @@ En `20261217-195419` tambien cambia un enemigo: el agente 3187 pasa de 3 a 4 str
 - Las limpias de condiciones solo se registran con la extension de Healing Stats
   habilitada. Se acepta duracion cero, pero se mantiene el filtro de miembros de
   escuadron y de duracion negativa.
-- No se probo dentro del juego, no se desplego ninguna DLL y no se hizo commit ni push.
+- No se probo dentro del juego y no se copio la DLL al juego. La release
+  `fight-analysis-danger-v0.2.38` publica la DLL (1.150.464 bytes, MD5
+  `6d028182da000b87ef1b23300ed918cf`) y su sidecar con `--latest=false`.
