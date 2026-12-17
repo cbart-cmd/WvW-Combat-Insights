@@ -1105,6 +1105,27 @@ mod tests {
     }
 
     #[test]
+    fn live_counts_zero_duration_full_removals_including_alacrity() {
+        let mut live = setup();
+        for (time, skill, statechange) in [(1000, 30328u32, 0u8), (1100, 873, 0), (1200, 717, 72)] {
+            live.push(Event {
+                time,
+                src_agent: 2,
+                dst_agent: 1,
+                src_instance_id: 2,
+                dst_instance_id: 1,
+                value: 0,
+                skill_id: skill,
+                is_buffremove: 1,
+                is_statechange: statechange,
+                ..empty_event()
+            });
+        }
+        let fight = fight(&live);
+        assert_eq!(fight.players[0].strips, 3);
+    }
+
+    #[test]
     fn live_uses_hostile_affinity_when_team_ids_are_missing_but_never_counts_npcs() {
         let mut live = setup();
         live.metadata.clear();

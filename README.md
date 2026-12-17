@@ -283,7 +283,7 @@ Nombres propios de personajes/cuentas y nombres de archivos no se traducen.
 
 WvW oculta nombre, cuenta y guild de enemigos: se muestra el rango que llega en el log.
 El DPS incluye dano directo y condiciones de jugadores y sus mascotas/clones.
-Los strips cuentan retiradas completas de boons, incluido el formato actual de arcdps (statechange 72).
+Los strips cuentan retiradas completas de los 12 boons (incluida Alacridad), tambien con duracion restante cero, incluido el formato actual de arcdps (statechange 72).
 El filtro de objetivos de dano/strips no altera las kills, muertes y derribos de jugadores.
 
 **EN:** Independent team overview, player highlights and squad healing windows.

@@ -454,11 +454,12 @@ fn infer_weapons(events: &[Event], players: &mut [Player], by_addr: &FastMap<u64
 const RESULT_KILLING_BLOW: u8 = 8;
 const RESULT_DOWNED: u8 = 9;
 
-/// Boons cuya retirada completa cuenta como strip (mismos que WvW Fight Analysis).
+/// Boons cuya retirada completa cuenta como strip: los 12 que Elite Insights
+/// clasifica como `BuffClassification.Boon` (incluye Alacrity).
 fn is_tracked_boon(id: u32) -> bool {
     matches!(
         id,
-        717 | 718 | 719 | 725 | 726 | 740 | 743 | 873 | 1122 | 1187 | 26980
+        717 | 718 | 719 | 725 | 726 | 740 | 743 | 873 | 1122 | 1187 | 26980 | 30328
     )
 }
 
@@ -697,9 +698,11 @@ fn analyze_events(
 
         if remove_all || ev.is_buffremove != 0 {
             // en las retiradas de boons src es quien lo pierde y dst quien lo quita
+            // Elite Insights cuenta la retirada completa aunque la duracion
+            // restante sea 0; solo una duracion negativa es un dato invalido.
             if !(remove_all || ev.is_buffremove == 1)
                 || !is_tracked_boon(ev.skill_id)
-                || ev.value == 0
+                || ev.value < 0
                 || ev.dst_agent == 0
                 || ev.src_instid == ev.dst_instid
             {
@@ -1278,6 +1281,8 @@ mod tests {
                 ev[52] = kind;
                 events.push(ev);
             }
+            // EI counts a full removal even with 0 remaining duration; a
+            // negative duration is invalid data and stays excluded.
             for amount in [0i32, -1] {
                 let mut ev = cleanse_event(3, 1, 736, modern);
                 ev[24..28].copy_from_slice(&amount.to_le_bytes());
@@ -1293,11 +1298,65 @@ mod tests {
             for filtered in [false, true] {
                 let fight = parse(&healing_log(&events, None), filtered).unwrap();
                 assert_eq!(fight.healing_coverage, HealingCoverage::Missing);
-                assert_eq!(fight.players[0].cleanses, 15);
+                assert_eq!(fight.players[0].cleanses, 16);
                 assert_eq!(fight.players[0].strips, if filtered { 0 } else { 1 });
                 assert_eq!(fight.players[1].cleanses, 0);
             }
         }
+    }
+
+    fn buff_remove_event(
+        time: u64,
+        victim: u64,
+        remover: u64,
+        skill: u32,
+        value: i32,
+        kind: u8,
+        statechange: u8,
+    ) -> [u8; EVENT_SIZE] {
+        let mut ev = at(time, damage_event(victim, remover, value, 0, 1, 0));
+        ev[36..40].copy_from_slice(&skill.to_le_bytes());
+        ev[52] = kind;
+        ev[56] = statechange;
+        ev
+    }
+
+    #[test]
+    fn strips_count_zero_duration_full_removals_and_keep_attribution_rules() {
+        // Original ArcDPS entries: is_buffremove distinguishes all/single/manual.
+        let events = [
+            buff_remove_event(1_000, 2, 1, 873, 0, 1, sc::NONE),
+            buff_remove_event(1_100, 2, 1, 30328, 0, 1, sc::NONE),
+            buff_remove_event(1_200, 2, 1, 719, 5_000, 1, sc::NONE),
+            buff_remove_event(1_300, 2, 1, 717, -1, 1, sc::NONE),
+            buff_remove_event(1_400, 2, 1, 717, 0, 2, sc::NONE),
+            buff_remove_event(1_500, 2, 1, 717, 0, 3, sc::NONE),
+            buff_remove_event(1_600, 2, 0, 717, 0, 1, sc::NONE),
+            buff_remove_event(1_700, 1, 1, 717, 0, 1, sc::NONE),
+            buff_remove_event(1_800, 2, 1, 999, 0, 1, sc::NONE),
+            buff_remove_event(1_900, 2, 3, 873, 0, 1, sc::NONE),
+            buff_remove_event(2_000, 3, 1, 717, 0, 1, sc::NONE),
+        ];
+        let filtered = parse(&log_with_events(&events), true).unwrap();
+        assert_eq!(filtered.players[0].strips, 3);
+        assert_eq!(filtered.players[2].strips, 1);
+        // Without the versus-players filter the same-team removal also counts.
+        let unfiltered = parse(&log_with_events(&events), false).unwrap();
+        assert_eq!(unfiltered.players[0].strips, 4);
+    }
+
+    #[test]
+    fn strips_count_modern_buff_remove_all_statechanges_with_zero_duration() {
+        // Own meter entries: CBTS_BUFFREMOVEALL is a full removal by itself.
+        let events = [
+            buff_remove_event(1_000, 2, 1, 873, 0, 1, sc::BUFF_REMOVE_ALL),
+            buff_remove_event(1_100, 2, 1, 719, 0, 1, sc::BUFF_REMOVE_ALL),
+            buff_remove_event(1_200, 2, 1, 717, 0, 0, sc::BUFF_REMOVE_ALL),
+            buff_remove_event(1_300, 2, 0, 726, 0, 1, sc::BUFF_REMOVE_ALL),
+            buff_remove_event(1_400, 1, 1, 873, 0, 1, sc::BUFF_REMOVE_ALL),
+        ];
+        let fight = parse(&log_with_events(&events), true).unwrap();
+        assert_eq!(fight.players[0].strips, 3);
     }
 
     #[test]

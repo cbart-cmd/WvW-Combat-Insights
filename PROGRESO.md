@@ -1,5 +1,12 @@
 # Progreso: fight_analysis_danger
 
+## Investigacion de strips compatible con Elite Insights (2026-12-17, sin publicar)
+- `src/evtc.rs` descartaba retiradas completas con `value == 0`; Elite Insights las cuenta (solo excluye removedor desconocido y retiradas propias). El combate `20261217-195419` pasa de 14 a 19 strips en el POV, igual que EI.
+- `is_tracked_boon` incluye Alacrity (30328): son los 12 boons de `BuffClassification.Boon` de EI.
+- Las limpias de condiciones aceptan duracion cero; una duracion negativa sigue excluida. Tests de regresion para EVTC original, statechange 72 del medidor propio, atribucion, filtros y Alacrity.
+- Validado con `cargo test` (111 + 2) y `cargo build --release`. Informe: `docs/investigacion-strips-ei.md`.
+- Pendiente: no se probo en el juego, no se desplego DLL y no se hizo commit/push.
+
 ## v0.2.37: tooltips compactos
 - El tooltip de la ventana Healing seguia mostrando la explicacion completa del alcance (Healing Stats, mascotas, datos parciales), que ocupaba media pantalla.
 - Todos los tooltips pasan por `tooltip_wrapped` y parten a 360 px. El tooltip de la ventana Healing ya no repite el alcance; esa explicacion queda en el tooltip de la cabecera Jugador/Parcial.

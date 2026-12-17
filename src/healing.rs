@@ -137,7 +137,9 @@ pub(super) fn collect(
         if ((ev.is_statechange == sc::BUFF_REMOVE_ALL && matches!(ev.is_buffremove, 0 | 1))
             || (ev.is_statechange == sc::NONE && ev.is_buffremove == 1))
             && ev.is_activation == 0
-            && ev.value > 0
+            // Como Elite Insights: una retirada completa con 0 de duracion
+            // restante sigue siendo una limpieza; una duracion negativa no.
+            && ev.value >= 0
             && is_condition(ev.skill_id)
         {
             let resolve = |addr, master| {
